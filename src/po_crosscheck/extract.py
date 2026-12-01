@@ -25,13 +25,15 @@ DOC_INSTRUCTIONS = {
     "so": (
         "This is a supplier SALES ORDER / order acknowledgement. `number` is the sales order number. "
         "`customer_po_ref` is the customer's PO number. `quote_ref` is the quote it was entered from. "
-        "`lines` are every sales-order line with part number, price, ship date and any export "
-        "classification printed on the line."
+        "`lines` are every sales-order line with part number, price and ship date. Text such as "
+        "'EAR99', 'TBD EAR99' or an ECCN like '3A001' printed under or beside a line is that line's "
+        "export_class — copy it exactly."
     ),
     "quote": (
         "This is a supplier QUOTE / PROPOSAL. `number` is the quote number and `revision` its revision. "
         "Take `lines` from the pricing table or ordering guide. Also add priced optional or "
-        "recommended items as lines with optional=true (they are not part of the quoted total). "
+        "recommended items as lines with optional=true (they are not part of the quoted total), with "
+        "their printed price in both unit_price and extended_price and quantity 1. "
         "Put part numbers of optional items in part_number when printed anywhere in the text. "
         "`subtotal` is the equipment subtotal and `total` the grand total as printed. "
         "`export_classification` is any ECCN/export statement."
@@ -69,7 +71,9 @@ COMPARE_SYSTEM = (
     "You compare commercial terms from two purchasing documents. Say 'same' only if the "
     "obligations are identical (percentages, triggers, timing, who pays, where title/risk "
     "passes). Wording or formatting differences alone do not count. List each concrete "
-    "difference as one sentence naming both documents."
+    "difference as one sentence naming both documents. Before listing a difference, check "
+    "that the words really are missing or different in the other text; never claim something "
+    "is absent if it appears in both. If unsure, answer 'unclear'."
 )
 
 

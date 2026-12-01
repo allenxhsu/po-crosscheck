@@ -214,7 +214,8 @@ class Review:
                 continue
             i, j = m.a[0], m.b[0]
             la, lb = a[i], b[j]
-            if m.method in ("part_number", "description") and not close(line_amount(la), line_amount(lb)):
+            if (m.method in ("part_number", "description") and None not in (line_amount(la), line_amount(lb))
+                    and not close(line_amount(la), line_amount(lb))):
                 self.add("high", "pricing", "Line price differs between PO and SO",
                          f"{self.line_name(po, i)}: {money(line_amount(la))} vs {self.line_name(so, j)}: "
                          f"{money(line_amount(lb))}.",
@@ -295,7 +296,8 @@ class Review:
                          f"{ol.part_number} ('{ol.description[:50]}') at the same price. Confirm the "
                          "configuration (capacity, accessories) matches what was quoted.",
                          [self.ev(q, "part_number", ql.part_number), self.ev(order, "part_number", ol.part_number)])
-            if m.method in ("part_number", "description") and not close(line_amount(ql), line_amount(ol)):
+            if (m.method in ("part_number", "description") and None not in (line_amount(ql), line_amount(ol))
+                    and not close(line_amount(ql), line_amount(ol))):
                 self.add("high", "pricing", f"{order.label} price differs from quote",
                          f"{self.line_name(q, i)} {money(line_amount(ql))} vs {self.line_name(order, j)} "
                          f"{money(line_amount(ol))}.",
@@ -363,8 +365,8 @@ class Review:
         return "; ".join(parts) if parts else ""
 
     def _terms_text(self, d: SourceDocument) -> str:
-        bits = [self._milestones(d), d.data.payment_terms or ""]
-        return " | ".join(b for b in bits if b).strip()
+        # Compare the wording as printed; the milestone list is only a fallback summary.
+        return (d.data.payment_terms or self._milestones(d) or "").strip()
 
     def _compare(self, topic: str, a: SourceDocument, a_text: str, b: SourceDocument, b_text: str,
                  severity: str, category: str) -> bool:

@@ -83,3 +83,25 @@ def test_model_comparer_used_and_failure_is_soft():
 
     r = review(d["po"], d["so"], d["quote"], broken, "fake")
     assert any(f.title == "Model comparison skipped" for f in r.findings)
+
+
+def test_missing_price_is_not_reported_as_a_price_difference():
+    d = example_documents()
+    q = d["quote"]
+    opt = next(l for l in q.data.lines if l.part_number == "SA-720-11")
+    opt.extended_price = opt.unit_price = None   # the model failed to read the option's price
+    r = review(d["po"], d["so"], q)
+    assert not [f for f in r.findings if f.title == "SO price differs from quote"]
+
+
+def test_payment_terms_compare_uses_text_as_printed():
+    d = example_documents()
+    seen = []
+
+    def comparer(topic, a, at, b, bt):
+        seen.append((at, bt))
+        from po_crosscheck.schemas import ClauseComparison
+        return ClauseComparison(verdict="same")
+
+    review(d["po"], d["so"], d["quote"], comparer)
+    assert seen and seen[0][0] == d["po"].data.payment_terms

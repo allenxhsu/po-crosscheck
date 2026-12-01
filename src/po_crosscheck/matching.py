@@ -18,8 +18,8 @@ from .schemas import LineItem
 def line_amount(line: LineItem) -> Optional[float]:
     if line.extended_price is not None:
         return line.extended_price
-    if line.unit_price is not None and line.quantity is not None:
-        return round(line.unit_price * line.quantity, 2)
+    if line.unit_price is not None:
+        return round(line.unit_price * (line.quantity if line.quantity is not None else 1), 2)
     return None
 
 

@@ -31,10 +31,11 @@ def connect(settings: Settings) -> tuple[Optional[LLMClient], dict]:
         where = "Ollama, llama-server or LM Studio" if settings.llm_url in ("", "auto") else settings.llm_url
         return None, {"ok": False, "message": f"No model server found ({where})."}
     model = runtime.pick_model(settings.model, srv["models"])
+    display = model.replace("\\", "/").rsplit("/", 1)[-1]  # llama-server lists the .gguf path
     client = LLMClient(srv["url"], model, settings.api_key, profile=settings.profile,
                        kind="ollama" if srv["name"] == "Ollama" else "auto",
                        num_ctx=min(settings.context, 32768))
-    return client, {"ok": True, "server": srv["name"], "url": srv["url"], "model": model,
+    return client, {"ok": True, "server": srv["name"], "url": srv["url"], "model": display,
                     "models": srv["models"], "profile": client.profile}
 
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "po-crosscheck"
-version = "0.1.0"
+version = "0.1.1"
 description = "Offline review of a purchase order against the sales order and quote, using a small local model plus deterministic checks."
 readme = "README.md"
 requires-python = ">=3.10"
