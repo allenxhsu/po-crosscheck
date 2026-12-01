@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "po-crosscheck"
+version = "0.1.0"
+description = "Offline review of a purchase order against the sales order and quote, using a small local model plus deterministic checks."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Allen Xu" }]
+dependencies = [
+  "pydantic>=2.5",
+  "pdfplumber>=0.10",
+  "pypdf>=4.0",
+  "openpyxl>=3.1",
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Environment :: Web Environment",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+po-crosscheck = "po_crosscheck.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+po_crosscheck = ["web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

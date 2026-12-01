@@ -1,0 +1,107 @@
+name: Release
+# Builds ready-to-run downloads (no Python needed) and attaches them to a GitHub Release.
+# Trigger: push a tag like v0.1.0, or run manually from the Actions tab.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows-x64
+            llama: "*bin-win-cpu-x64.zip"
+            exe: po-crosscheck.exe
+          - os: macos-latest
+            name: macos-apple-silicon
+            llama: "*bin-macos-arm64*"
+            exe: po-crosscheck
+          - os: ubuntu-22.04
+            name: linux-x64
+            llama: "*bin-ubuntu-x64*"
+            exe: po-crosscheck
+    runs-on: ${{ matrix.os }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install . pyinstaller
+      - name: Build standalone app
+        run: >
+          pyinstaller --noconfirm --clean --onedir --console --name po-crosscheck
+          --collect-data po_crosscheck --collect-all pdfplumber --collect-all pdfminer
+          --collect-all pypdfium2 --collect-all openpyxl
+          packaging/entry.py
+      - name: Smoke test the frozen app
+        run: |
+          dist/po-crosscheck/${{ matrix.exe }} --version
+          dist/po-crosscheck/${{ matrix.exe }} selftest
+      - name: Bundle llama.cpp runtime (CPU build, no install needed)
+        continue-on-error: true
+        run: bash packaging/fetch_llama.sh "${{ matrix.llama }}" dist/po-crosscheck/runtime
+      - name: Add start files and instructions
+        run: |
+          cp packaging/README-FIRST.txt dist/po-crosscheck/
+          cp LICENSE dist/po-crosscheck/
+          mkdir -p dist/po-crosscheck/data/models
+          if [ "${{ runner.os }}" = "macOS" ]; then
+            printf '#!/bin/bash\ncd "$(dirname "$0")" && ./po-crosscheck\n' > "dist/po-crosscheck/Start PO Crosscheck.command"
+            chmod +x "dist/po-crosscheck/Start PO Crosscheck.command" dist/po-crosscheck/po-crosscheck
+          fi
+          if [ "${{ runner.os }}" = "Linux" ]; then
+            printf '#!/bin/bash\ncd "$(dirname "$0")" && ./po-crosscheck "$@"\n' > dist/po-crosscheck/start.sh
+            chmod +x dist/po-crosscheck/start.sh dist/po-crosscheck/po-crosscheck
+          fi
+      - name: Check the bundled runtime is found
+        run: dist/po-crosscheck/${{ matrix.exe }} doctor || true
+      - name: Zip
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            pwsh -Command "Compress-Archive -Path dist/po-crosscheck -DestinationPath po-crosscheck-${{ matrix.name }}.zip"
+          else
+            (cd dist && zip -qry ../po-crosscheck-${{ matrix.name }}.zip po-crosscheck)
+          fi
+          ls -la po-crosscheck-*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: po-crosscheck-${{ matrix.name }}
+          path: po-crosscheck-${{ matrix.name }}.zip
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Publish release
+        run: |
+          ls -la artifacts
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" artifacts/*.zip --clobber
+          else
+            gh release create "$TAG" artifacts/*.zip --title "PO Crosscheck $TAG" --notes-file packaging/RELEASE_NOTES.md
+          fi

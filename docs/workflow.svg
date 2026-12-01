@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="880" height="250" rx="12" fill="#ffffff"/>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7385"/></marker></defs>
+  <g stroke="#6b7385" stroke-width="1.6" marker-end="url(#a)" fill="none">
+    <line x1="132" y1="80" x2="160" y2="80"/><line x1="292" y1="80" x2="320" y2="80"/>
+    <line x1="452" y1="80" x2="480" y2="80"/><line x1="612" y1="80" x2="640" y2="80"/>
+    <path d="M546 108 V170 H362"/><path d="M706 108 V196 H612"/>
+  </g>
+  <g>
+    <rect x="20" y="52" width="112" height="56" rx="8" fill="#eef0f4"/>
+    <text x="76" y="76" text-anchor="middle" font-weight="600" fill="#1d2330">PO · SO · Quote</text>
+    <text x="76" y="94" text-anchor="middle" fill="#6b7385">PDF or text</text>
+    <rect x="160" y="52" width="132" height="56" rx="8" fill="#eef0f4"/>
+    <text x="226" y="76" text-anchor="middle" font-weight="600" fill="#1d2330">Page text</text>
+    <text x="226" y="94" text-anchor="middle" fill="#6b7385">pdfplumber</text>
+    <rect x="320" y="52" width="132" height="56" rx="8" fill="#e5ecfb"/>
+    <text x="386" y="76" text-anchor="middle" font-weight="600" fill="#2f5bd3">Small local model</text>
+    <text x="386" y="94" text-anchor="middle" fill="#2f5bd3">fills a fixed JSON form</text>
+    <rect x="480" y="52" width="132" height="56" rx="8" fill="#eef0f4"/>
+    <text x="546" y="76" text-anchor="middle" font-weight="600" fill="#1d2330">You check it</text>
+    <text x="546" y="94" text-anchor="middle" fill="#6b7385">edit in the web app</text>
+    <rect x="640" y="52" width="220" height="56" rx="8" fill="#e5f6ec"/>
+    <text x="750" y="76" text-anchor="middle" font-weight="600" fill="#1b7f4b">Rules engine → findings</text>
+    <text x="750" y="94" text-anchor="middle" fill="#1b7f4b">math, dates, matching, references</text>
+    <rect x="232" y="150" width="130" height="40" rx="8" fill="#fff4dc"/>
+    <text x="297" y="175" text-anchor="middle" fill="#9a5b00">training data → LoRA</text>
+    <rect x="452" y="176" width="160" height="40" rx="8" fill="#e5ecfb"/>
+    <text x="532" y="201" text-anchor="middle" fill="#2f5bd3">model: "same terms?"</text>
+  </g>
+  <text x="20" y="236" fill="#6b7385" font-size="12">The model only reads and compares wording. Every number, sum and date is checked by code.</text>
+</svg>

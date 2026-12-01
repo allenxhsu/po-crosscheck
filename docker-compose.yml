@@ -1,0 +1,31 @@
+# One command on any OS with Docker:  docker compose up
+# Then open http://localhost:8765  (first start downloads the ~2.8 GB model once)
+services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama:/root/.ollama
+    # NVIDIA GPU (optional): uncomment
+    # deploy: { resources: { reservations: { devices: [ { capabilities: [gpu] } ] } } }
+
+  model-pull:
+    image: ollama/ollama:latest
+    depends_on: [ollama]
+    environment:
+      OLLAMA_HOST: ollama:11434
+    entrypoint: ["/bin/sh", "-c", "sleep 3 && ollama pull ${PO_MODEL:-hf.co/bartowski/Qwen_Qwen3.5-4B-GGUF:Q4_K_M}"]
+    restart: "no"
+
+  app:
+    build: .
+    depends_on: [ollama]
+    ports:
+      - "127.0.0.1:8765:8765"   # only reachable from this computer
+    environment:
+      PO_CROSSCHECK_LLM_URL: http://ollama:11434/v1
+    volumes:
+      - app-data:/data
+
+volumes:
+  ollama:
+  app-data:

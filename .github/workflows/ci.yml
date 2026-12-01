@@ -1,0 +1,60 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install ".[dev]"
+      - run: python -m pytest -q
+      - run: po-crosscheck selftest
+      - run: po-crosscheck demo
+
+  # Real model, real llama.cpp, no mocks: download Qwen3.5-4B and run extraction + review on CPU.
+  model-e2e:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    continue-on-error: true
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PO_CROSSCHECK_HOME: ${{ github.workspace }}/e2e-data
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install .
+      - name: Get llama.cpp (CPU build)
+        run: bash packaging/fetch_llama.sh "*bin-ubuntu-x64*" "$PO_CROSSCHECK_HOME/runtime"
+      - name: Download model
+        run: po-crosscheck download-model
+      - name: Doctor (starts llama-server, runs a test extraction)
+        run: po-crosscheck doctor
+      - name: Full review of the fictional example with the model
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from po_crosscheck import examples as e
+          Path("po.txt").write_text(e.PO_TEXT + "\f" + e.PO_TEXT_2)
+          Path("so.txt").write_text(e.SO_TEXT)
+          Path("quote.txt").write_text(e.QUOTE_TEXT)
+          PY
+          po-crosscheck review --po po.txt --so so.txt --quote quote.txt --out report.md
+          cat report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: llama-server log
+        if: always()
+        run: cat "$PO_CROSSCHECK_HOME/llama-server.log" | tail -50 || true

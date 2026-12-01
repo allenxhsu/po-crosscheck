@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+
+# App data: models, settings, training data, logs
+data/
+models/
+runtime/
+training-export/
+*.gguf
+*.gguf.part
+*.log
+
+# NEVER commit real customer documents or review outputs
+samples/
+private/
+*.pdf
+!tests/fixtures/*.pdf
+po-review.*
+report.*

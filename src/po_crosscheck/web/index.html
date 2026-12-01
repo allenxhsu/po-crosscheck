@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PO Crosscheck</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top">
+  <div class="brand">PO Crosscheck <span id="version" class="muted"></span></div>
+  <div class="top-actions">
+    <button id="model-pill" class="pill pill-wait" title="Model status — click for settings">Model: checking…</button>
+    <button id="settings-btn" class="ghost">Settings</button>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="section-head">
+      <h2><span class="step">1</span> Load documents</h2>
+      <button id="load-example" class="link">Try the built-in example</button>
+    </div>
+    <p class="muted">PDF or text files. Everything is processed on this computer.</p>
+    <div class="drops">
+      <label class="drop" data-type="po">
+        <input type="file" accept=".pdf,.txt,.md">
+        <span class="drop-title">Purchase order</span>
+        <span class="drop-file">Drop a file or click</span>
+        <span class="drop-state"></span>
+      </label>
+      <label class="drop" data-type="so">
+        <input type="file" accept=".pdf,.txt,.md">
+        <span class="drop-title">Sales order</span>
+        <span class="drop-file">Drop a file or click</span>
+        <span class="drop-state"></span>
+      </label>
+      <label class="drop" data-type="quote">
+        <input type="file" accept=".pdf,.txt,.md">
+        <span class="drop-title">Quote / proposal</span>
+        <span class="drop-file">Drop a file or click</span>
+        <span class="drop-state"></span>
+      </label>
+    </div>
+    <label class="check"><input type="checkbox" id="use-model" checked> Use the local model to read documents and compare terms
+      <span class="muted">(off = enter fields by hand; checks still run)</span></label>
+  </section>
+
+  <section class="card" id="data-section" hidden>
+    <div class="section-head">
+      <h2><span class="step">2</span> Check what was read</h2>
+      <div class="tabs" id="tabs"></div>
+    </div>
+    <p class="muted">Fix anything misread before running checks. Saving corrections builds training data for fine-tuning.</p>
+    <div id="editor"></div>
+  </section>
+
+  <section class="card" id="results-section" hidden>
+    <div class="section-head">
+      <h2><span class="step">3</span> Findings</h2>
+      <div class="row">
+        <button id="run" class="primary">Run checks</button>
+      </div>
+    </div>
+    <div class="toolbar" id="toolbar" hidden>
+      <div class="filters" id="filters"></div>
+      <label class="check"><input type="checkbox" id="hide-dismissed" checked> Hide dismissed</label>
+      <div class="row">
+        <span class="muted">Export:</span>
+        <button class="ghost" data-export="xlsx">Excel</button>
+        <button class="ghost" data-export="md">Markdown</button>
+        <button class="ghost" data-export="json">JSON</button>
+      </div>
+    </div>
+    <div id="summary" class="muted"></div>
+    <div id="findings"></div>
+  </section>
+</main>
+
+<dialog id="settings">
+  <form method="dialog" class="settings-form">
+    <h2>Settings</h2>
+    <fieldset>
+      <legend>Model server</legend>
+      <label>Server URL <input name="llm_url" placeholder="auto"></label>
+      <p class="muted small">"auto" looks for llama-server (:8080), Ollama (:11434) and LM Studio (:1234) on this computer.
+        Or enter any OpenAI-compatible URL ending in /v1.</p>
+      <label>Model <input name="model" list="model-list" placeholder="auto"></label>
+      <datalist id="model-list"></datalist>
+      <label>Prompt style
+        <select name="profile">
+          <option value="auto">auto</option>
+          <option value="generic">generic (any instruct model)</option>
+          <option value="nuextract">nuextract (NuExtract models on llama-server)</option>
+        </select></label>
+      <label>API key <input name="api_key" type="password" placeholder="usually blank for local servers"></label>
+      <label class="check"><input type="checkbox" name="use_model_for_terms"> Use model to compare payment/delivery wording</label>
+      <label>Characters of each document sent to the model <input name="max_chars" type="number" min="4000" step="1000"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Run a model inside this app (no install needed)</legend>
+      <div id="runtime-info" class="small"></div>
+      <label>Model repository <input name="model_repo"></label>
+      <label>Quantization <input name="model_quant"></label>
+      <label>Context size <input name="context" type="number" min="4096" step="1024"></label>
+      <div class="row">
+        <button type="button" id="download-model" class="ghost">Download model</button>
+        <button type="button" id="start-model" class="ghost">Start local model</button>
+      </div>
+      <progress id="dl-progress" max="1" value="0" hidden></progress>
+      <div id="dl-text" class="small muted"></div>
+    </fieldset>
+    <div class="row end">
+      <button value="cancel" class="ghost">Close</button>
+      <button id="save-settings" value="save" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
