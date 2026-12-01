@@ -9,10 +9,11 @@ dist/
 .pytest_cache/
 
 # App data: models, settings, training data, logs
-data/
-models/
-runtime/
-training-export/
+/data/
+/models/
+/runtime/
+/training-export/
+/e2e-data/
 *.gguf
 *.gguf.part
 *.log
@@ -22,5 +23,6 @@ samples/
 private/
 *.pdf
 !tests/fixtures/*.pdf
-po-review.*
-report.*
+/po-review.*
+/report.*
+/review.*
